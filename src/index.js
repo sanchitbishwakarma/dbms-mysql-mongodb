@@ -1,17 +1,25 @@
 import express from "express"
 import dotenv from "dotenv"
+import cors from "cors"
 dotenv.config()
 
 import { db } from "../lib/mysqldb.js"
+import connectDB from "../lib/mongodb.js"
+import userRoutes from "../routes/userRoutes.js"
+connectDB()
 
 const app = express()
+app.use(express.json())
+app.use(cors())
+app.use("/api", userRoutes)
+
 app.get("/", (req, res) => {
     return res.json({
         "message": "API is working."
     })
 })
 
-app.get("/db", async (req, res) => {
+app.get("/api/db", async (req, res) => {
     try {
         const [rows] = await db.query("SELECT * FROM customer")
         return res.json(rows)
